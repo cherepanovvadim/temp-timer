@@ -1,0 +1,16 @@
+{
+  "name": "Темп — интервальный тренер",
+  "short_name": "Темп",
+  "description": "Офлайн-интервальный таймер с голосовыми подсказками",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10130f",
+  "theme_color": "#10130f",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
