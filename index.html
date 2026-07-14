@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10130f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Темп" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <title>Темп — интервальный тренер</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Темп — на главную">
+      <span class="brand-mark">Т</span>
+      <span>ТЕМП</span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-button" id="soundToggle" type="button" aria-label="Выключить звук" title="Звук включён">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Zm4.5 4.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/></svg>
+      </button>
+      <span class="status-pill"><i></i> Голосовой тренер</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="setupScreen" class="screen setup-screen">
+      <div class="hero">
+        <p class="eyebrow">КОНСТРУКТОР ТРЕНИРОВКИ</p>
+        <h1>Ваш ритм.<br><em>Ваш результат.</em></h1>
+        <p class="hero-copy">Настройте интервалы — голосовой тренер проведёт занятие от разминки до последней секунды.</p>
+      </div>
+
+      <form id="workoutForm">
+        <section class="panel exercise-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="step-number">01</span>
+              <h2>Упражнения</h2>
+            </div>
+            <label class="count-control">Количество
+              <input id="exerciseCount" type="number" min="1" max="30" value="10" inputmode="numeric" />
+            </label>
+          </div>
+          <div id="exerciseList" class="exercise-list"></div>
+          <div class="exercise-actions">
+            <button id="addExercise" class="text-button" type="button"><span>+</span> Добавить упражнение</button>
+            <button id="openLibrary" class="text-button library-button" type="button">Библиотека упражнений →</button>
+          </div>
+        </section>
+
+        <section class="panel interval-panel">
+          <div class="panel-heading compact">
+            <div><span class="step-number">02</span><h2>Интервалы</h2></div>
+          </div>
+          <div class="metric-grid">
+            <label class="metric work"><span>Работа</span><span class="metric-input"><input id="workTime" type="number" min="5" max="600" value="45" /><b>сек</b></span></label>
+            <label class="metric rest"><span>Отдых</span><span class="metric-input"><input id="restTime" type="number" min="0" max="600" value="15" /><b>сек</b></span></label>
+            <label class="metric"><span>Круги</span><span class="metric-input"><input id="rounds" type="number" min="1" max="20" value="2" /><b>×</b></span></label>
+            <label class="metric"><span>Между кругами</span><span class="metric-input split-time"><input id="roundRestMinutes" type="number" min="0" max="30" value="3" /><b>мин</b><input id="roundRestSeconds" type="number" min="0" max="59" value="0" /><b>сек</b></span></label>
+          </div>
+        </section>
+
+        <section class="summary-bar">
+          <div><small>ОБЩЕЕ ВРЕМЯ</small><strong id="totalTime">23:00</strong></div>
+          <div><small>УПРАЖНЕНИЙ</small><strong id="totalExercises">20</strong></div>
+          <button class="primary-button" type="submit">Начать тренировку <span>→</span></button>
+        </section>
+      </form>
+    </section>
+
+    <section id="timerScreen" class="screen timer-screen hidden" aria-live="polite">
+      <div class="timer-topline">
+        <button id="backButton" class="back-button" type="button">← Завершить</button>
+        <div id="roundLabel" class="round-label">Круг 1 / 2</div>
+        <div id="elapsedLabel" class="elapsed-label">Осталось 23:00</div>
+      </div>
+
+      <div id="phaseBadge" class="phase-badge prepare">ПРИГОТОВЬТЕСЬ</div>
+      <p id="phaseHint" class="phase-hint">Следующее упражнение</p>
+      <h2 id="currentExercise" class="current-exercise">Приседания</h2>
+
+      <div class="timer-ring" id="timerRing">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="116" />
+          <circle id="ringProgress" class="ring-progress" cx="130" cy="130" r="116" />
+        </svg>
+        <div class="timer-value"><strong id="timeValue">10</strong><span>секунд</span></div>
+      </div>
+
+      <div class="next-card">
+        <div><small>ДАЛЕЕ</small><strong id="nextExercise">Отжимания</strong></div>
+        <div class="mini-progress"><span id="exerciseProgress"></span></div>
+        <b id="exercisePosition">1 / 20</b>
+      </div>
+
+      <div class="timer-controls">
+        <button id="prevButton" class="round-button secondary" type="button" aria-label="Предыдущий этап">↶</button>
+        <button id="pauseButton" class="pause-button" type="button"><span class="pause-icon">Ⅱ</span><span class="pause-text">Пауза</span></button>
+        <button id="skipButton" class="round-button secondary" type="button" aria-label="Следующий этап">↷</button>
+      </div>
+      <p class="voice-note"><i></i> Голосовые подсказки включены</p>
+    </section>
+
+    <section id="finishScreen" class="screen finish-screen hidden">
+      <div class="finish-burst">✓</div>
+      <p class="eyebrow">ТРЕНИРОВКА ЗАВЕРШЕНА</p>
+      <h1>Отличная<br><em>работа!</em></h1>
+      <p id="finishSummary">20 упражнений · 2 круга</p>
+      <button id="restartButton" class="primary-button" type="button">Повторить тренировку <span>↻</span></button>
+      <button id="editButton" class="text-button centered" type="button">Изменить настройки</button>
+    </section>
+  </main>
+
+  <datalist id="exerciseSuggestions"></datalist>
+
+  <div id="libraryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+    <div class="modal-backdrop" data-close-library></div>
+    <section class="modal-card">
+      <div class="modal-heading">
+        <div><p class="eyebrow">ВАША КОЛЛЕКЦИЯ</p><h2 id="libraryTitle">Библиотека упражнений</h2></div>
+        <button id="closeLibrary" class="modal-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p class="modal-copy">Добавляйте свои упражнения. Они появятся в выпадающем списке конструктора и сохранятся на этом устройстве.</p>
+      <form id="libraryForm" class="library-form">
+        <input id="libraryInput" type="text" placeholder="Например: Приседания с паузой" maxlength="100" required />
+        <button class="primary-button" type="submit">Добавить <span>+</span></button>
+      </form>
+      <div class="library-meta"><small>УПРАЖНЕНИЯ</small><b id="libraryCount">0</b></div>
+      <div id="libraryList" class="library-list"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
